@@ -80,24 +80,6 @@ const Index = () => {
     }
   };
 
-  //   return (
-  //     <View style={styles.container}>
-  //       <Text>Indexsd</Text>
-  //       {userInfo ? (
-
-  //         <Text>{JSON.stringify(userInfo, null, 2)}</Text>
-  //       ) : (
-  //         <GoogleSigninButton
-  //           style={{ width: 192, height: 48 }}
-  //           size={GoogleSigninButton.Size.Wide}
-  //           color={GoogleSigninButton.Color.Dark}
-  //           onPress={handleGoogleSignIn}
-  //         ></GoogleSigninButton>
-  //       )}
-  //     </View>
-  //   );
-  // };
-
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>👋 Hey guys, welcome!</Text>
