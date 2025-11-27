@@ -1,98 +1,213 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  isNoSavedCredentialFoundResponse,
+  isSuccessResponse,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
+import { useState } from "react";
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+GoogleSignin.configure({
+  webClientId:
+    "612804428296-t7dthbhc6cokkog3rrpkln4ah39687vj.apps.googleusercontent.com",
+  iosClientId:
+    "612804428296-09btim0dhtk3sdmvvjfq7etgp26pjtht.apps.googleusercontent.com",
+});
 
-export default function HomeScreen() {
+const Index = () => {
+  const [userInfo, setUserInfo] = useState<any>(null);
+
+  const handleGoogleSignIn = async () => {
+    try {
+      await GoogleSignin.hasPlayServices();
+      const response = await GoogleSignin.signIn();
+      if (isSuccessResponse(response)) {
+        setUserInfo(response.data);
+      } else {
+        console.log("Sign in failed");
+      }
+    } catch (error) {
+      if (isErrorWithCode(error)) {
+        switch (error.code) {
+          case statusCodes.IN_PROGRESS:
+            Alert.alert("sign in is in progress");
+            // operation (eg. sign in) already in progress
+            break;
+          case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
+            Alert.alert("play services not available");
+            // Android only, play services not available or outdated
+            break;
+          default:
+          // some other error happened
+        }
+      } else {
+        Alert.alert("An unknown error occurred");
+        // an error that's not related to google sign in occurred
+      }
+    }
+  };
+
+  const getCurrentUser = async () => {
+    try {
+      const response = await GoogleSignin.signInSilently();
+      if (response.type === "success") {
+        console.log("Current User:", response);
+        setUserInfo(response.data.user);
+      } else if (isNoSavedCredentialFoundResponse(response)) {
+        Alert.alert("No User", "No saved credentials found.");
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to fetch current user.");
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await GoogleSignin.signOut();
+      setUserInfo(null);
+      Alert.alert("Logged Out", "You have been signed out.");
+    } catch (error) {
+      console.error("Logout Error:", error);
+      Alert.alert("Error", "Failed to log out.");
+    }
+  };
+
+  //   return (
+  //     <View style={styles.container}>
+  //       <Text>Indexsd</Text>
+  //       {userInfo ? (
+
+  //         <Text>{JSON.stringify(userInfo, null, 2)}</Text>
+  //       ) : (
+  //         <GoogleSigninButton
+  //           style={{ width: 192, height: 48 }}
+  //           size={GoogleSigninButton.Size.Wide}
+  //           color={GoogleSigninButton.Color.Dark}
+  //           onPress={handleGoogleSignIn}
+  //         ></GoogleSigninButton>
+  //       )}
+  //     </View>
+  //   );
+  // };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>👋 Hey guys, welcome!</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <TouchableOpacity style={styles.button} onPress={handleGoogleSignIn}>
+        <Text style={styles.buttonText}>Sign in with Google</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.secondaryButton} onPress={getCurrentUser}>
+        <Text style={styles.secondaryButtonText}>Get Current User</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.secondaryButton, { marginTop: 10 }]}
+        onPress={handleLogout}
+      >
+        <Text style={styles.secondaryButtonText}>Logout</Text>
+      </TouchableOpacity>
+
+      <View style={styles.statusBox}>
+        <Text style={styles.statusText}>
+          Status:{" "}
+          <Text
+            style={{ fontWeight: "bold", color: userInfo ? "green" : "red" }}
+          >
+            {userInfo ? "Signed In" : "Signed Out"}
+          </Text>
+        </Text>
+      </View>
+
+      {userInfo && (
+        <View style={styles.jsonBox}>
+          <Text style={styles.jsonTitle}>User Data:</Text>
+          <Text style={styles.jsonText}>
+            {JSON.stringify(userInfo, null, 2)}
+          </Text>
+        </View>
+      )}
+    </ScrollView>
   );
-}
+};
+
+export default Index;
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flexGrow: 1,
+    backgroundColor: "#F2F4F7",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    fontSize: 22,
+    fontWeight: "bold",
+    marginBottom: 30,
+    color: "#333",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  button: {
+    backgroundColor: "#4285F4",
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginBottom: 16,
+    width: "80%",
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "#FFF",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+  secondaryButton: {
+    backgroundColor: "#FFF",
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    borderColor: "#4285F4",
+    borderWidth: 2,
+    width: "80%",
+    alignItems: "center",
+  },
+  secondaryButtonText: {
+    color: "#4285F4",
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+  statusBox: {
+    marginTop: 20,
+    marginBottom: 10,
+  },
+  statusText: {
+    fontSize: 16,
+    color: "#333",
+  },
+  jsonBox: {
+    marginTop: 10,
+    backgroundColor: "#FFF",
+    borderRadius: 8,
+    padding: 16,
+    width: "100%",
+  },
+  jsonTitle: {
+    fontWeight: "bold",
+    marginBottom: 10,
+    fontSize: 16,
+    color: "#333",
+  },
+  jsonText: {
+    fontSize: 14,
+    color: "#000",
   },
 });
